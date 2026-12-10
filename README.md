@@ -122,5 +122,6 @@ Each prints its own help with `-h`.
     cpu        system monitor; --temp for temperature, frequency and throttling
     speedtest  download speed from Hetzner Nuremberg in MB/s and Mbit/s
     signal     every visible Wi-Fi access point as a signal diagram; -t for a table
+    play       stream a di.fm channel by name with mpv, or pick one with fzf
 
 :-)
