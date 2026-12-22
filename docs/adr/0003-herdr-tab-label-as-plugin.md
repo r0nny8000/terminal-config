@@ -1,6 +1,6 @@
 # 3. herdr tab label: a repo-installed Claude Code plugin
 
-Status: accepted
+Status: superseded by 0004
 Date: 2026-10-20
 
 ## Context
