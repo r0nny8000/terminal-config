@@ -223,6 +223,33 @@ files.link(
     force=True,  # anything real there is moved to <path>.<timestamp>
 )
 
+# The Herdr app rewrites its guide, shipped themes and state files in
+# ~/.config/herdr-app on every start, so only the files that are the user's
+# own are the repo's. keys.json is left out: Herdr replaces an untouched one
+# on upgrade. Herdr saves settings.json by writing through the link.
+if darwin:
+    herdr_app_dir = f"{config_home}/herdr-app"
+    files.directory(
+        name="Keep ~/.config/herdr-app/themes a real directory",
+        path=f"{herdr_app_dir}/themes",
+    )
+    for entry in ("settings.json", "themes/tokyo-night.json"):
+        if host.name == "@local":
+            target = str(DEPLOY_DIR / "herdr-app" / entry)
+        else:
+            target = f"{link_base}/herdr-app/{entry}"
+            files.put(
+                name=f"Copy Herdr app {entry}",
+                src=str(DEPLOY_DIR / "herdr-app" / entry),
+                dest=target,
+            )
+        files.link(
+            name=f"Link Herdr app {entry} into the repo",
+            path=f"{herdr_app_dir}/{entry}",
+            target=target,
+            force=True,  # anything real there is moved to <path>.<timestamp>
+        )
+
 # The retired ghostty-config repo linked Ghostty's macOS config path into
 # itself. Ghostty reads that file after ~/.config/ghostty and lets it win, and
 # once the old checkout is deleted the link dangles. A real file there is the

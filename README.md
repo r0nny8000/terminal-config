@@ -18,6 +18,10 @@ match this repo — macOS via Homebrew, Debian via apt.
    ghostty-config repo left in Ghostty's Application Support folder.
    Links `~/.config/herdr/config.toml` too, but only that file: herdr keeps its
    sockets, logs and sessions in the same directory.
+   On macOS it links the Herdr app's `settings.json` and
+   `themes/tokyo-night.json` in `~/.config/herdr-app` the same way. Herdr
+   writes the rest of that directory itself. Herdr reads themes only at
+   start: after the first run, restart it with `herdr-app do app.restart`.
 4. Installs the tools the fish functions call, from the `TOOLS` table in
    `deploy.py`. On Debian, bandwhich, herdr and the 0xProto Nerd Font come from
    their releases and `vcgencmd` only on a Raspberry Pi. On macOS, Ghostty and its font come
@@ -121,6 +125,7 @@ linked file.
     foot/         foot.ini — linked as ~/.config/foot, Linux only
     ghostty/      config — linked as ~/.config/ghostty, macOS only
     herdr/        config.toml — linked as ~/.config/herdr/config.toml
+    herdr-app/    settings.json, themes/ — linked into ~/.config/herdr-app, macOS only
     claude/       Claude Code marketplace; herdr-tab-label/ is its one plugin
     tests/        pytest tests for the plugin's hook
     scripts/      tokyonight-colors.py — prints the palette with each colour's role
