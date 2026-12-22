@@ -27,13 +27,7 @@ match this repo — macOS via Homebrew, Debian via apt.
    their releases and `vcgencmd` only on a Raspberry Pi. On macOS, Ghostty and its font come
    from the `CASKS` list.
 5. Reports the tools no package manager has: claude, pyenv.
-6. Where claude is installed: adds this repo's plugin marketplace in `claude/`,
-   installs its `herdr-tab-label` plugin, and installs herdr's own Claude
-   integration. The plugin keeps the herdr tab label equal to the session's
-   `/rename` name; a rename shows up on the next prompt or resume. Outside
-   Claude, `fish/conf.d/herdr-tab.fish` sets the label to the current folder
-   name on every prompt.
-7. Lists fish in `/etc/shells` and makes it the login shell.
+6. Lists fish in `/etc/shells` and makes it the login shell.
 
 Re-running completes whatever is missing and touches nothing already in place.
 
@@ -87,7 +81,6 @@ disconnect. The Mac and a desktop you work at directly don't need it.
     ./bootstrap.sh              # apply, then run it again:
     ./bootstrap.sh              # every operation must no-op
     fish_indent --check fish/**/*.fish
-    claude plugin validate claude
     uv run --with pytest pytest -q
 
 Then open a new terminal and check `l`, `ll`, `c README.md`, `g`, `z`, Ctrl-R,
@@ -126,8 +119,7 @@ linked file.
     ghostty/      config — linked as ~/.config/ghostty, macOS only
     herdr/        config.toml — linked as ~/.config/herdr/config.toml
     herdr-app/    settings.json, themes/ — linked into ~/.config/herdr-app, macOS only
-    claude/       Claude Code marketplace; herdr-tab-label/ is its one plugin
-    tests/        pytest tests for the plugin's hook
+    tests/        pytest tests for the fish functions
     scripts/      tokyonight-colors.py — prints the palette with each colour's role
     CLAUDE.md     conventions for working in here
 
