@@ -63,6 +63,20 @@ it did not install. Hand it over to Homebrew once, then run again:
     brew install --cask --adopt <cask>    # files identical to the cask's
     brew install --cask --force <cask>    # otherwise: replace them
 
+Optional, on a Linux machine you reach remotely, such as the Pi: turn on
+systemd lingering once, by hand.
+
+    sudo loginctl enable-linger "$USER"
+    loginctl show-user "$USER" --property=Linger    # Linger=yes
+
+Normally systemd starts your user session at login and may stop everything in
+it once the last session, an SSH connection for example, closes. Lingering
+keeps your user session running from boot to shutdown, logged in or not. The
+Pi needs it because herdr-core runs the terminals and agents that the Herdr
+app on the iPad or Mac connects to, and they should keep running after you
+disconnect. The Mac and a desktop you work at directly don't need it.
+`deploy.py` leaves it alone because only some machines need it.
+
 ## Verify
 
     ./bootstrap.sh --dry -vv    # the exact shell commands
