@@ -41,11 +41,9 @@ TOOLS = {
     "sha256sum":   ("coreutils",    None),                 # gsha256sum; Debian has it
     "zoxide":      ("zoxide",       "zoxide"),             # trixie 0.9.7; 0.10.0 is in sid
     "bandwhich":   ("bandwhich",    None),                 # Debian: release archive, below
-    "herdr":       ("herdr",        None),                 # Debian: release binary, below
     "cage":        (None,           "cage"),               # Wayland only, like foot
     "foot":        (None,           "foot"),
     "foot themes": (None,           "foot-themes"),        # foot.ini includes tokyonight-night
-    "wl-copy":     (None,           "wl-clipboard"),       # herdr copies through it under Wayland
 }
 
 # macOS apps and fonts, which Homebrew ships as casks rather than formulae.
@@ -65,13 +63,6 @@ BANDWHICH = "0.23.1"
 BANDWHICH_URL = (
     "https://github.com/imsnif/bandwhich/releases/download/"
     f"v{BANDWHICH}/bandwhich-v{BANDWHICH}-{{arch}}-unknown-linux-gnu.tar.gz"
-)
-
-# Debian has no herdr package; the release ships a static binary per arch.
-HERDR = "0.9.5"
-HERDR_URL = (
-    "https://github.com/herdrdev/herdr/releases/download/"
-    f"v{HERDR}/herdr-linux-{{arch}}"
 )
 
 # Debian packages no Nerd Font, so foot's font comes from the release archive
@@ -201,27 +192,6 @@ for name in config_dirs:
         force=True,  # anything real there is moved to <path>.<timestamp>
     )
 
-# herdr keeps its sockets, logs and sessions next to its config, so only
-# config.toml is the repo's; ~/.config/herdr stays a real directory, like fish's.
-herdr_dir = f"{config_home}/herdr"
-files.directory(name="Keep ~/.config/herdr a real directory", path=herdr_dir)
-
-if host.name == "@local":
-    herdr_target = str(DEPLOY_DIR / "herdr" / "config.toml")
-else:
-    herdr_target = f"{link_base}/herdr/config.toml"
-    files.put(
-        name="Copy herdr config.toml",
-        src=str(DEPLOY_DIR / "herdr" / "config.toml"),
-        dest=herdr_target,
-    )
-files.link(
-    name="Link herdr config.toml into the repo",
-    path=f"{herdr_dir}/config.toml",
-    target=herdr_target,
-    force=True,  # anything real there is moved to <path>.<timestamp>
-)
-
 # The Herdr app rewrites its guide, shipped themes and state files in
 # ~/.config/herdr-app on every start, so only the files that are the user's
 # own are the repo's. keys.json is left out: Herdr replaces an untouched one
@@ -324,21 +294,6 @@ else:
                 f" | tar -xzO bandwhich > {bandwhich}.new"
                 f" && chmod 755 {bandwhich}.new && mv {bandwhich}.new {bandwhich}"
                 f" || {{ rm -f {bandwhich}.new; exit 1; }}"
-            ],
-            _sudo=sudo,
-            _ignore_errors=True,  # a download failure is not a reason to stop
-        )
-
-    herdr = "/usr/local/bin/herdr"
-    if host.get_fact(Command, command=f"{herdr} --version 2>/dev/null || true") != (
-        f"herdr {HERDR}"
-    ):
-        server.shell(
-            name=f"Install herdr {HERDR} from its release binary",
-            commands=[
-                f"curl -fsSL -o {herdr}.new {HERDR_URL.format(arch=host.get_fact(Arch))}"
-                f" && chmod 755 {herdr}.new && mv {herdr}.new {herdr}"
-                f" || {{ rm -f {herdr}.new; exit 1; }}"
             ],
             _sudo=sudo,
             _ignore_errors=True,  # a download failure is not a reason to stop

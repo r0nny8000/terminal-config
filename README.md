@@ -16,14 +16,12 @@ match this repo — macOS via Homebrew, Debian via apt.
 3. Links `~/.config/foot` into this repo on Linux and `~/.config/ghostty` on
    macOS. On macOS it also removes the old link that the retired
    ghostty-config repo left in Ghostty's Application Support folder.
-   Links `~/.config/herdr/config.toml` too, but only that file: herdr keeps its
-   sockets, logs and sessions in the same directory.
-   On macOS it links the Herdr app's `settings.json` and
-   `themes/tokyo-night.json` in `~/.config/herdr-app` the same way. Herdr
-   writes the rest of that directory itself. Herdr reads themes only at
+   On macOS it also links the Herdr app's `settings.json` and
+   `themes/tokyo-night.json`, but only those files: Herdr writes the rest of
+   `~/.config/herdr-app` itself. Herdr reads themes only at
    start: after the first run, restart it with `herdr-app do app.restart`.
 4. Installs the tools the fish functions call, from the `TOOLS` table in
-   `deploy.py`. On Debian, bandwhich, herdr and the 0xProto Nerd Font come from
+   `deploy.py`. On Debian, bandwhich and the 0xProto Nerd Font come from
    their releases and `vcgencmd` only on a Raspberry Pi. On macOS, Ghostty and its font come
    from the `CASKS` list.
 5. Reports the tools no package manager has: claude, pyenv.
@@ -31,9 +29,8 @@ match this repo — macOS via Homebrew, Debian via apt.
 
 Re-running completes whatever is missing and touches nothing already in place.
 
-To update herdr, bandwhich or the 0xProto font on Debian, bump `HERDR`,
-`BANDWHICH` or `NERD_FONTS` in `deploy.py` and run again. A running herdr
-server keeps the old version until `herdr server stop`.
+To update bandwhich or the 0xProto font on Debian, bump `BANDWHICH` or
+`NERD_FONTS` in `deploy.py` and run again.
 
 ## Run
 
@@ -100,7 +97,7 @@ the VS Code theme whose `extras/` folder generates it for each tool.
 | foot    | Debian's `foot-themes` package                        | one `include=` line in `foot/foot.ini`  |
 | Ghostty | its built-in theme, from iTerm2-Color-Schemes         | `theme = TokyoNight Night`              |
 | fish    | folke's `extras/fish`, values as of v4.14.1           | 20 hex lines in `fish/config.fish`      |
-| herdr   | its built-in theme                                    | `name = "tokyo-night"`                  |
+| Herdr   | Ghostty's built-in theme, copied                      | `herdr-app/themes/tokyo-night.json`     |
 
 Everything that uses the terminal's 16 basic colours, such as fzf, lsd, git,
 tig and glow, follows foot's or Ghostty's palette, so none of them needs a
@@ -117,7 +114,6 @@ linked file.
                   config.local.fish, fish_variables — untracked links back out
     foot/         foot.ini — linked as ~/.config/foot, Linux only
     ghostty/      config — linked as ~/.config/ghostty, macOS only
-    herdr/        config.toml — linked as ~/.config/herdr/config.toml
     herdr-app/    settings.json, themes/ — linked into ~/.config/herdr-app, macOS only
     tests/        pytest tests for the fish functions
     scripts/      tokyonight-colors.py — prints the palette with each colour's role
