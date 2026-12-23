@@ -16,7 +16,7 @@ match this repo — macOS via Homebrew, Debian via apt.
 3. Links `~/.config/foot` into this repo on Linux and `~/.config/ghostty` on
    macOS. On macOS it also removes the old link that the retired
    ghostty-config repo left in Ghostty's Application Support folder.
-   On macOS it also links the Herdr app's `settings.json` and
+   On macOS it also links the Herdr app's `settings.json`, `keys.json` and
    `themes/tokyo-night.json`, but only those files: Herdr writes the rest of
    `~/.config/herdr-app` itself. Herdr reads themes only at
    start: after the first run, restart it with `herdr-app do app.restart`.
@@ -114,7 +114,7 @@ linked file.
                   config.local.fish, fish_variables — untracked links back out
     foot/         foot.ini — linked as ~/.config/foot, Linux only
     ghostty/      config — linked as ~/.config/ghostty, macOS only
-    herdr-app/    settings.json, themes/ — linked into ~/.config/herdr-app, macOS only
+    herdr-app/    settings.json, keys.json, themes/ — linked into ~/.config/herdr-app, macOS only
     tests/        pytest tests for the fish functions
     scripts/      tokyonight-colors.py — prints the palette with each colour's role
     CLAUDE.md     conventions for working in here

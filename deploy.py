@@ -194,15 +194,16 @@ for name in config_dirs:
 
 # The Herdr app rewrites its guide, shipped themes and state files in
 # ~/.config/herdr-app on every start, so only the files that are the user's
-# own are the repo's. keys.json is left out: Herdr replaces an untouched one
-# on upgrade. Herdr saves settings.json by writing through the link.
+# own are the repo's. Herdr saves settings.json by writing through the link.
+# keys.json is edited, so Herdr no longer replaces it on upgrade, and new
+# default shortcuts have to be added by hand.
 if darwin:
     herdr_app_dir = f"{config_home}/herdr-app"
     files.directory(
         name="Keep ~/.config/herdr-app/themes a real directory",
         path=f"{herdr_app_dir}/themes",
     )
-    for entry in ("settings.json", "themes/tokyo-night.json"):
+    for entry in ("settings.json", "keys.json", "themes/tokyo-night.json"):
         if host.name == "@local":
             target = str(DEPLOY_DIR / "herdr-app" / entry)
         else:
