@@ -1,0 +1,9 @@
+[Unit]
+Description=Start herdr-core and resume the Claude sessions open at shutdown
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/claude-sessions restore
+
+[Install]
+WantedBy=default.target

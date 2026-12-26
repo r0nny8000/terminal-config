@@ -58,19 +58,39 @@ it did not install. Hand it over to Homebrew once, then run again:
     brew install --cask --adopt <cask>    # files identical to the cask's
     brew install --cask --force <cask>    # otherwise: replace them
 
-Optional, on a Linux machine you reach remotely, such as the Pi: turn on
-systemd lingering once, by hand.
+## Remote setup (optional)
 
-    sudo loginctl enable-linger "$USER"
-    loginctl show-user "$USER" --property=Linger    # Linger=yes
+For a Linux machine you reach remotely, such as the Pi. A Mac or a desktop you
+work at directly doesn't need it, and a run without the option leaves an
+existing setup alone.
 
-Normally systemd starts your user session at login and may stop everything in
-it once the last session, an SSH connection for example, closes. Lingering
-keeps your user session running from boot to shutdown, logged in or not. The
-Pi needs it because herdr-core runs the terminals and agents that the Herdr
-app on the iPad or Mac connects to, and they should keep running after you
-disconnect. The Mac and a desktop you work at directly don't need it.
-`deploy.py` leaves it alone because only some machines need it.
+    ./bootstrap.sh --data remote=yes
+
+1. Turns on systemd lingering, which keeps your user session running from boot
+   to shutdown, logged in or not. Without it, systemd may stop herdr-core and
+   its terminals once your last SSH session closes. This needs sudo once.
+2. Installs herdr-core (`hc`) if it is missing. It runs the terminals and
+   agents the Herdr app on the iPad or Mac connects to, and the app updates it.
+3. Enables `claude-sessions.service`, which starts herdr-core at boot and
+   resumes the Claude sessions that were open in it.
+
+The service only knows sessions that Claude's hooks have saved. Add them once
+to `~/.claude/settings.json`; the run warns while they are missing:
+
+    "hooks": {
+      "SessionStart": [{"hooks": [{"type": "command", "command": "~/.local/bin/claude-sessions save"}]}],
+      "SessionEnd": [{"hooks": [{"type": "command", "command": "~/.local/bin/claude-sessions forget"}]}]
+    }
+
+To see the sessions from the Claude app without opening Herdr first, also set
+`"remoteControlAtStartup": true` there.
+
+- Restored: sessions in a herdr-core terminal with at least one message.
+- Not restored: sessions you closed, and sessions outside herdr-core.
+- Work that was running at shutdown stops until you send a message.
+
+What was saved is in `~/.local/state/claude-sessions/`. To turn it off:
+`systemctl --user disable claude-sessions.service`.
 
 ## Verify
 
@@ -115,7 +135,8 @@ linked file.
     foot/         foot.ini — linked as ~/.config/foot, Linux only
     ghostty/      config — linked as ~/.config/ghostty, macOS only
     herdr-app/    settings.json, keys.json, themes/ — linked into ~/.config/herdr-app, macOS only
-    tests/        pytest tests for the fish functions
+    remote/       claude-sessions.py and its systemd service — the optional remote setup, Linux only
+    tests/        pytest tests for the fish functions and claude-sessions.py
     scripts/      tokyonight-colors.py — prints the palette with each colour's role
     CLAUDE.md     conventions for working in here
 

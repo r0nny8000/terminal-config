@@ -4,6 +4,7 @@ the login shell. Safe to re-run: it completes whatever is missing.
 
     pyinfra @local deploy.py              # this machine
     pyinfra @local deploy.py --dry        # show what would change, touch nothing
+    pyinfra @local deploy.py --data remote=yes   # plus the optional remote setup
     pyinfra username@pi.local deploy.py   # a machine over SSH
 """
 
@@ -324,6 +325,63 @@ else:
 for tool, url in MANUAL.items():
     if not host.get_fact(Which, command=tool):
         logger.warning(f"{tool} is not installed and needs a manual install: {url}")
+
+# --- remote setup (optional) -------------------------------------------------
+
+# Only for a Linux machine reached remotely, so it is asked for with
+# --data remote=yes. A run without it leaves an existing setup alone.
+if host.data.get("remote") == "yes":
+    if darwin:
+        raise DeployError("remote=yes is Linux only: it relies on systemd")
+
+    # Without lingering, systemd starts the user's services at login, not at boot.
+    linger = host.get_fact(
+        Command, command=f"loginctl show-user {user} --property=Linger --value || true"
+    )
+    if linger != "yes":
+        server.shell(
+            name="Keep the user session running without a login",
+            commands=[f"loginctl enable-linger {user}"],
+            _sudo=sudo,
+        )
+
+    # Only when missing, and unpinned: the Herdr app updates it from then on.
+    if not host.get_fact(File, path=f"{home}/.local/bin/herdr-core"):
+        server.shell(
+            name="Install herdr-core with its own installer",
+            commands=["curl -fsSL https://releases.herdr.dev/core/install.sh | sh"],
+        )
+
+    service = "claude-sessions.service"
+    for entry, path in (
+        ("claude-sessions.py", f"{home}/.local/bin/claude-sessions"),
+        (service, f"{config_home}/systemd/user/{service}"),
+    ):
+        if host.name == "@local":
+            target = str(DEPLOY_DIR / "remote" / entry)
+        else:
+            target = f"{link_base}/remote/{entry}"
+            files.put(
+                name=f"Copy {entry}",
+                src=str(DEPLOY_DIR / "remote" / entry),
+                dest=target,
+                mode="755" if entry.endswith(".py") else "644",
+            )
+        files.link(name=f"Link {entry} into the repo", path=path, target=target)
+
+    enabled = host.get_fact(
+        Command, command=f"systemctl --user is-enabled {service} 2>/dev/null || true"
+    )
+    if enabled != "enabled":
+        server.shell(
+            name="Resume Claude sessions at boot",
+            commands=["systemctl --user daemon-reload", f"systemctl --user enable {service}"],
+        )
+
+    # Claude and the user both write settings.json, so the hooks are added by hand.
+    settings = "".join(host.get_fact(FileContents, path=f"{home}/.claude/settings.json") or [])
+    if not all(f"claude-sessions {command}" in settings for command in ("save", "forget")):
+        logger.warning("Claude sessions are not saved yet: add the hooks from README.md")
 
 # --- login shell -------------------------------------------------------------
 
