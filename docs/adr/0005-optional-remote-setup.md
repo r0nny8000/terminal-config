@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-26
 Amends: 0004 (installing herdr-core and lingering)
+Amended by: 0006
 
 ## Context
 
