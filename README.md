@@ -108,6 +108,10 @@ and that `readlink ~/.config/fish/functions` resolves into this repo.
 On the Pi's own screen, log in and type `term`: foot opens full-screen with
 24-bit colour, and `colors` shows a smooth gradient.
 
+`h` opens the Herdr app. On the Pi, type it on the Pi's own console, not over
+SSH: Herdr opens full-screen in cage at 2x scale, for a 4K screen. The Windows
+key is Herdr's `cmd` there, and the keyboard layout is the console's.
+
 ## Theme
 
 TokyoNight Night everywhere. Its home for terminals and tools is
@@ -146,12 +150,13 @@ Why anything is the way it is: `git log --grep='^Decision:'`.
 
 ## Functions
 
-Each prints its own help with `-h`.
+Each except `h` prints its own help with `-h`.
 
     wifi       per-process Wi-Fi bandwidth, via bandwhich
     cpu        system monitor; --temp for temperature, frequency and throttling
     speedtest  download speed from Hetzner Nuremberg in MB/s and Mbit/s
     signal     every visible Wi-Fi access point as a signal diagram; -t for a table
+    h          the Herdr app; full-screen in cage on the Linux console
     play       stream a di.fm channel by name with mpv, or pick one with fzf
 
 :-)
