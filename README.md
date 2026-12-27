@@ -16,16 +16,19 @@ match this repo — macOS via Homebrew, Debian via apt.
 3. Links `~/.config/foot` into this repo on Linux and `~/.config/ghostty` on
    macOS. On macOS it also removes the old link that the retired
    ghostty-config repo left in Ghostty's Application Support folder.
-   On macOS it also links the Herdr app's `settings.json`, `keys.json` and
+   On both it links the Herdr app's `settings.json`, `keys.json` and
    `themes/tokyo-night.json`, but only those files: Herdr writes the rest of
-   `~/.config/herdr-app` itself. Herdr reads themes only at
-   start: after the first run, restart it with `herdr-app do app.restart`.
+   `~/.config/herdr-app` itself. Herdr reads themes only at start: if it was
+   already running, restart it with `herdr-app do app.restart`.
 4. Installs the tools the fish functions call, from the `TOOLS` table in
    `deploy.py`. On Debian, bandwhich and the 0xProto Nerd Font come from
    their releases and `vcgencmd` only on a Raspberry Pi. On macOS, Ghostty and its font come
    from the `CASKS` list.
-5. Reports the tools no package manager has: claude, pyenv.
-6. Lists fish in `/etc/shells` and makes it the login shell.
+5. Installs the Herdr app and herdr-core (`hc`) with Herdr's own installer if
+   either is missing: into `~/.local` on Linux, `~/Applications/Herdr.app` on
+   macOS. Herdr updates itself after that.
+6. Reports the tools no package manager has: claude, pyenv.
+7. Lists fish in `/etc/shells` and makes it the login shell.
 
 Re-running completes whatever is missing and touches nothing already in place.
 
@@ -69,10 +72,9 @@ existing setup alone.
 1. Turns on systemd lingering, which keeps your user session running from boot
    to shutdown, logged in or not. Without it, systemd may stop herdr-core and
    its terminals once your last SSH session closes. This needs sudo once.
-2. Installs herdr-core (`hc`) if it is missing. It runs the terminals and
-   agents the Herdr app on the iPad or Mac connects to, and the app updates it.
-3. Enables `claude-sessions.service`, which starts herdr-core at boot and
-   resumes the Claude sessions that were open in it.
+2. Enables `claude-sessions.service`, which starts herdr-core at boot and
+   resumes the Claude sessions that were open in it. herdr-core runs the
+   terminals and agents the Herdr app on the iPad or Mac connects to.
 
 The service only knows sessions that Claude's hooks have saved. Add them once
 to `~/.claude/settings.json`; the run warns while they are missing:
@@ -134,7 +136,7 @@ linked file.
                   config.local.fish, fish_variables — untracked links back out
     foot/         foot.ini — linked as ~/.config/foot, Linux only
     ghostty/      config — linked as ~/.config/ghostty, macOS only
-    herdr-app/    settings.json, keys.json, themes/ — linked into ~/.config/herdr-app, macOS only
+    herdr-app/    settings.json, keys.json, themes/ — linked into ~/.config/herdr-app
     remote/       claude-sessions.py and its systemd service — the optional remote setup, Linux only
     tests/        pytest tests for the fish functions and claude-sessions.py
     scripts/      tokyonight-colors.py — prints the palette with each colour's role

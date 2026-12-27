@@ -198,28 +198,27 @@ for name in config_dirs:
 # own are the repo's. Herdr saves settings.json by writing through the link.
 # keys.json is edited, so Herdr no longer replaces it on upgrade, and new
 # default shortcuts have to be added by hand.
-if darwin:
-    herdr_app_dir = f"{config_home}/herdr-app"
-    files.directory(
-        name="Keep ~/.config/herdr-app/themes a real directory",
-        path=f"{herdr_app_dir}/themes",
-    )
-    for entry in ("settings.json", "keys.json", "themes/tokyo-night.json"):
-        if host.name == "@local":
-            target = str(DEPLOY_DIR / "herdr-app" / entry)
-        else:
-            target = f"{link_base}/herdr-app/{entry}"
-            files.put(
-                name=f"Copy Herdr app {entry}",
-                src=str(DEPLOY_DIR / "herdr-app" / entry),
-                dest=target,
-            )
-        files.link(
-            name=f"Link Herdr app {entry} into the repo",
-            path=f"{herdr_app_dir}/{entry}",
-            target=target,
-            force=True,  # anything real there is moved to <path>.<timestamp>
+herdr_app_dir = f"{config_home}/herdr-app"
+files.directory(
+    name="Keep ~/.config/herdr-app/themes a real directory",
+    path=f"{herdr_app_dir}/themes",
+)
+for entry in ("settings.json", "keys.json", "themes/tokyo-night.json"):
+    if host.name == "@local":
+        target = str(DEPLOY_DIR / "herdr-app" / entry)
+    else:
+        target = f"{link_base}/herdr-app/{entry}"
+        files.put(
+            name=f"Copy Herdr app {entry}",
+            src=str(DEPLOY_DIR / "herdr-app" / entry),
+            dest=target,
         )
+    files.link(
+        name=f"Link Herdr app {entry} into the repo",
+        path=f"{herdr_app_dir}/{entry}",
+        target=target,
+        force=True,  # anything real there is moved to <path>.<timestamp>
+    )
 
 # The retired ghostty-config repo linked Ghostty's macOS config path into
 # itself. Ghostty reads that file after ~/.config/ghostty and lets it win, and
@@ -322,6 +321,21 @@ else:
             _ignore_errors=True,  # without it foot falls back to its default font
         )
 
+# Only when missing, and unpinned: Herdr updates itself from then on. The
+# installer brings herdr-core along but exits 0 when only that part fails, and
+# the remote setup below needs it, so check for both afterwards.
+herdr_installed = " && ".join(
+    f"test -x '{home}/.local/bin/{name}'" for name in ("herdr-app", "herdr-core")
+)
+if host.get_fact(Command, command=f"{herdr_installed} && echo yes || true") != "yes":
+    server.shell(
+        name="Install the Herdr app and herdr-core with Herdr's installer",
+        commands=[
+            "curl -fsSL https://releases.herdr.dev/app/install.sh | sh",
+            herdr_installed,
+        ],
+    )
+
 for tool, url in MANUAL.items():
     if not host.get_fact(Which, command=tool):
         logger.warning(f"{tool} is not installed and needs a manual install: {url}")
@@ -343,13 +357,6 @@ if host.data.get("remote") == "yes":
             name="Keep the user session running without a login",
             commands=[f"loginctl enable-linger {user}"],
             _sudo=sudo,
-        )
-
-    # Only when missing, and unpinned: the Herdr app updates it from then on.
-    if not host.get_fact(File, path=f"{home}/.local/bin/herdr-core"):
-        server.shell(
-            name="Install herdr-core with its own installer",
-            commands=["curl -fsSL https://releases.herdr.dev/core/install.sh | sh"],
         )
 
     service = "claude-sessions.service"
