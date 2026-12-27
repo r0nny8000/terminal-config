@@ -61,6 +61,36 @@ it did not install. Hand it over to Homebrew once, then run again:
     brew install --cask --adopt <cask>    # files identical to the cask's
     brew install --cask --force <cask>    # otherwise: replace them
 
+## Fresh Raspberry Pi OS Lite
+
+Lite, the image without a desktop, is enough: Herdr runs full-screen in cage,
+straight on the console. Lite has neither git nor cage; git is installed by hand
+and `deploy.py` brings the rest.
+
+Before wiping the old system, back up what this repo does not hold:
+
+- `~/.config/fish/config.local.fish`, `~/.ssh` and `~/.claude`
+- other repos, including unpushed commits
+- the home directories of other users
+
+Then log in on the new system and run:
+
+    sudo apt update && sudo apt install git
+    mkdir -p ~/code/r0nny8000 && cd ~/code/r0nny8000
+    git clone https://github.com/r0nny8000/terminal-config.git
+    cd terminal-config
+    ./bootstrap.sh
+
+HTTPS, because a fresh system has no SSH key for GitHub yet.
+
+1. Log out and back in on the Pi's own console, so fish is the login shell.
+2. Type `h` to open Herdr.
+3. Install claude and pyenv, which the run only reports as missing.
+4. If you reach the Pi remotely, continue with the remote setup below.
+
+If you install cage by hand instead, leave out `--no-install-recommends`: it
+skips `mesa-vulkan-drivers`, which Herdr uses.
+
 ## Remote setup (optional)
 
 For a Linux machine you reach remotely, such as the Pi. A Mac or a desktop you
